@@ -9,7 +9,7 @@ summary{cursor:pointer;list-style:none;padding:8px;opacity:.84}summary::-webkit-
 details[open]{background:#071718f5;border-radius:14px;padding:6px;width:min(340px,88vw)}
 details[open] summary:after{content:'　×'}iframe{border:0;height:82px;width:100%;border-radius:12px}div{display:flex;align-items:center;justify-content:space-between;padding:6px 10px}button,a{cursor:pointer;color:inherit;background:none;border:0;text-decoration:none;font-size:12px}audio{width:100%}
 </style>
-<canvas aria-label="雪夜中，蓝白光从树底螺旋上升，逐层点亮靛石绿圣诞树和树顶星光，树下出现蝴蝶结礼盒，金色星饰随树旋转，Merry Christmas 逐笔写出后落回底部"></canvas>
+<canvas aria-label="雪夜中，蓝白光从树底螺旋上升，逐层点亮靛石绿圣诞树和树顶星光，金色星饰随树旋转，Merry Christmas 逐笔写出后落回底部"></canvas>
 <details id="music"><summary>♫　Last Christmas</summary>
 <iframe title="Wham! — Last Christmas" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/track/6vsIaPGGjm7GhsuNhezTwM?theme=0"></iframe>
 <div><a href="https://open.spotify.com/track/6vsIaPGGjm7GhsuNhezTwM" target="_blank" rel="noopener">Spotify ↗</a><button id="pick">播放本地音乐</button></div>
@@ -71,50 +71,6 @@ function smooth(x){
  x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)
 }
 const gold=glow('255,196,108');
-function parcel(x,y,size,ratio,type,alpha){
- const [box,side,top,ribbon,shine]=[
- ['#12655e','#063f43','#4aa897','#eac176','#fff1c4'],
- ['#d2e9ed','#789fb3','#f4ffff','#128478','#61ead0'],
- ['#214976','#122c52','#507ea4','#e4b76c','#fff3cc'],
- ['#c99855','#8a572f','#ffe3a6','#0a6760','#7bd7b9']
- ][type];
- ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.globalAlpha=alpha;
- ctx.globalCompositeOperation='source-over';
- const poly=(color,...points)=>{
-  ctx.fillStyle=color;ctx.beginPath();
-  for(let i=0;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
-  ctx.closePath();ctx.fill()
- };
- const h=-ratio;
- poly(box,-.53,-.07,.21,0,.21,h,-.53,h-.07);
- poly(side,.21,0,.54,-.12,.54,h-.12,.21,h);
- poly(top,-.56,h-.07,.2,h,.57,h-.12,-.2,h-.19);
- poly(box,-.56,h-.07,.2,h,.2,h+.14,-.56,h+.07);
- poly(side,.2,h,.57,h-.12,.57,h+.02,.2,h+.14);
- poly('#0003',-.53,h+.07,.21,h+.14,.54,h+.03,.54,h+.075,.21,h+.18,-.53,h+.11);
- poly(ribbon,-.23,-.04,-.09,-.026,-.09,h-.027,-.23,h-.04);
- poly(ribbon,.33,-.04,.42,-.08,.42,h-.08,.33,h-.04);
- poly(shine,-.23,h-.04,-.09,h-.027,.26,h-.15,.12,h-.16);
- poly(ribbon,-.44,h-.11,-.34,h-.14,.42,h-.08,.33,h-.04);
- ctx.translate(0,h-.1);
- for(const sign of [-1,1]){
-  ctx.save();ctx.scale(sign,1);ctx.beginPath();ctx.moveTo(0,0);
-  ctx.bezierCurveTo(.28,-.49,.53,-.01,0,0);
-  ctx.strokeStyle=ribbon;ctx.lineWidth=.066;ctx.stroke();
-  ctx.strokeStyle=shine;ctx.lineWidth=.019;ctx.stroke();ctx.restore()
- }
- ctx.fillStyle=shine;ctx.fillRect(-.055,-.067,.11,.1);ctx.restore()
-}
-function presents(time,fade){
- const boxes=[[-.305,1.04,.115,.91,0],[.317,1.033,.107,1.09,2],[-.203,1.057,.092,.69,1],[.223,1.058,.108,.66,0],[-.373,1.063,.071,.66,3],[.385,1.058,.067,.78,1]];
- boxes.forEach(([x,y,s,q,c],i)=>{
-  const k=smooth((time-5.85-i*.15)/.58);
-  if(!k)return;
-  dot(gold,x,y-.025,.105,k*fade*.18);
-  parcel(x,y,s*(.65+.35*k),q,c,k*fade);
-  if(k<1)flare(x,y-s*q*k,.038,sin(k*PI)*fade)
- })
-}
 function ornaments(t,spin,fade){
  for(let i=0;i<30;i++){
   const v=.17+.78*(i/30)**.72, a=i*2.4+spin, z=cos(a);
@@ -248,7 +204,6 @@ function animate(now){
   dot(ice,0,.003,.13+flash*.19,star*(.4+flash*.6));
   flare(0,.003,.076+.008*sin(t*2)+flash*.037,star*.97)
  }
- presents(time,fade);
  greeting(time,fade);
  requestAnimationFrame(animate)
 }

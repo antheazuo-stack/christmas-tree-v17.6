@@ -4,9 +4,25 @@
 <title>Merry Christmas · 靛石绿 · 冰蓝星光</title>
 <style>
 *{margin:0}body{background:#020408;overflow:hidden}canvas{display:block;width:100vw;height:100dvh}
+details{position:fixed;top:max(12px,env(safe-area-inset-top));right:12px;color:#d1ecec;font:13px Georgia,serif;text-align:right;max-width:92vw}
+summary{cursor:pointer;list-style:none;padding:8px;opacity:.84}summary::-webkit-details-marker{display:none}
+details[open]{background:#071718f5;border-radius:14px;padding:6px;width:min(340px,88vw)}
+details[open] summary:after{content:'　×'}iframe{border:0;height:82px;width:100%;border-radius:12px}div{display:flex;align-items:center;justify-content:space-between;padding:6px 10px}button,a{cursor:pointer;color:inherit;background:none;border:0;text-decoration:none;font-size:12px}audio{width:100%}
 </style>
-<canvas aria-label="雪夜中，蓝白光从树底螺旋上升，逐层点亮靛石绿圣诞树和树顶星光，金色星饰随树旋转，Merry Christmas 逐笔写出后落回底部"></canvas>
+<canvas aria-label="雪夜中，蓝白光从树底螺旋上升，逐层点亮靛石绿圣诞树和树顶星光，树下出现蝴蝶结礼盒，金色星饰随树旋转，Merry Christmas 逐笔写出后落回底部"></canvas>
+<details id="music"><summary>♫　Last Christmas</summary>
+<iframe title="Wham! — Last Christmas" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" src="https://open.spotify.com/embed/track/6vsIaPGGjm7GhsuNhezTwM?theme=0"></iframe>
+<div><a href="https://open.spotify.com/track/6vsIaPGGjm7GhsuNhezTwM" target="_blank" rel="noopener">Spotify ↗</a><button id="pick">播放本地音乐</button></div>
+<input hidden type="file" accept="audio/*"><audio controls loop hidden></audio></details>
 <script>
+const media=document.querySelector('audio'),picker=document.querySelector('input'),stream=document.querySelector('iframe');
+document.querySelector('#pick').onclick=()=>picker.click();
+picker.onchange=async()=>{
+ if(!picker.files.length)return;
+ stream.remove();if(media.src)URL.revokeObjectURL(media.src);
+ media.src=URL.createObjectURL(picker.files[0]);media.hidden=false;
+ try{await media.play()}catch{media.controls=true}
+};
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
 const {sin,cos,PI,pow}=Math,tau=2*PI;
 let seed=1217;
@@ -55,10 +71,54 @@ function smooth(x){
  x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)
 }
 const gold=glow('255,196,108');
+function parcel(x,y,size,ratio,type,alpha){
+ const [box,side,top,ribbon,shine]=[
+ ['#12655e','#063f43','#4aa897','#eac176','#fff1c4'],
+ ['#d2e9ed','#789fb3','#f4ffff','#128478','#61ead0'],
+ ['#214976','#122c52','#507ea4','#e4b76c','#fff3cc'],
+ ['#c99855','#8a572f','#ffe3a6','#0a6760','#7bd7b9']
+ ][type];
+ ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.globalAlpha=alpha;
+ ctx.globalCompositeOperation='source-over';
+ const poly=(color,...points)=>{
+  ctx.fillStyle=color;ctx.beginPath();
+  for(let i=0;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
+  ctx.closePath();ctx.fill()
+ };
+ const h=-ratio;
+ poly(box,-.53,-.07,.21,0,.21,h,-.53,h-.07);
+ poly(side,.21,0,.54,-.12,.54,h-.12,.21,h);
+ poly(top,-.56,h-.07,.2,h,.57,h-.12,-.2,h-.19);
+ poly(box,-.56,h-.07,.2,h,.2,h+.14,-.56,h+.07);
+ poly(side,.2,h,.57,h-.12,.57,h+.02,.2,h+.14);
+ poly('#0003',-.53,h+.07,.21,h+.14,.54,h+.03,.54,h+.075,.21,h+.18,-.53,h+.11);
+ poly(ribbon,-.23,-.04,-.09,-.026,-.09,h-.027,-.23,h-.04);
+ poly(ribbon,.33,-.04,.42,-.08,.42,h-.08,.33,h-.04);
+ poly(shine,-.23,h-.04,-.09,h-.027,.26,h-.15,.12,h-.16);
+ poly(ribbon,-.44,h-.11,-.34,h-.14,.42,h-.08,.33,h-.04);
+ ctx.translate(0,h-.1);
+ for(const sign of [-1,1]){
+  ctx.save();ctx.scale(sign,1);ctx.beginPath();ctx.moveTo(0,0);
+  ctx.bezierCurveTo(.28,-.49,.53,-.01,0,0);
+  ctx.strokeStyle=ribbon;ctx.lineWidth=.066;ctx.stroke();
+  ctx.strokeStyle=shine;ctx.lineWidth=.019;ctx.stroke();ctx.restore()
+ }
+ ctx.fillStyle=shine;ctx.fillRect(-.055,-.067,.11,.1);ctx.restore()
+}
+function presents(time,fade){
+ const boxes=[[-.305,1.04,.115,.91,0],[.317,1.033,.107,1.09,2],[-.203,1.057,.092,.69,1],[.223,1.058,.108,.66,0],[-.373,1.063,.071,.66,3],[.385,1.058,.067,.78,1]];
+ boxes.forEach(([x,y,s,q,c],i)=>{
+  const k=smooth((time-5.85-i*.15)/.58);
+  if(!k)return;
+  dot(gold,x,y-.025,.105,k*fade*.18);
+  parcel(x,y,s*(.65+.35*k),q,c,k*fade);
+  if(k<1)flare(x,y-s*q*k,.038,sin(k*PI)*fade)
+ })
+}
 function ornaments(t,spin,fade){
  for(let i=0;i<30;i++){
   const v=.17+.78*(i/30)**.72, a=i*2.4+spin, z=cos(a);
-  const alpha=fade*smooth((t-8-v*1.17)/.64)*smooth((z+.12)/.5);
+  const alpha=fade*smooth((t-6-v*.9)/.64)*smooth((z+.12)/.5);
   if(!alpha)continue;
   const r=.36*v**1.12,x=r*sin(a),y=v+r*z*.085;
   const pulse=.5+.5*sin(i*1.71+t*2.6),s=(.008+.003*z)*(1+.13*pulse);
@@ -104,8 +164,8 @@ for(const ch of 'Merry Christmas'){
  total+=length;width+=advance;
 }
 function greeting(time,fade){
- if(time<=8.45)return;
- const settle=smooth((time-12.7)/2.05),written=Math.min(1,(time-8.45)/3.45)*total;
+ if(time<=6.35)return;
+ const settle=smooth((time-9.95)/1.65),written=Math.min(1,(time-6.35)/2.9)*total;
  const scale=Math.min(w*.83,H*.82)/width*(1-.24*settle);
  ctx.save();ctx.setTransform(scale,0,0,scale,w/2-width*scale/2,topY+H*(.805+.395*settle));
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;ctx.lineJoin=ctx.lineCap='round';
@@ -126,10 +186,10 @@ function greeting(time,fade){
  ctx.restore()
 }
 function animate(now){
- const t=(now-start)/1000,time=t%20, rise=Math.min(1,time/8);
- const front=1-rise,fade=1-smooth((time-18)/2);
- const spin=.23*Math.max(0,time-8), beat=(time-8)*.2;
- const star=smooth((time-7.92)/.48)*fade, flash=Math.exp(-((time-8.24)**2)*3);
+ const t=(now-start)/1000,time=t%16, rise=Math.min(1,time/6);
+ const front=1-rise,fade=1-smooth((time-14.5)/1.5);
+ const spin=.29*Math.max(0,time-6), beat=(time-6)*.2;
+ const star=smooth((time-5.92)/.48)*fade, flash=Math.exp(-((time-6.24)**2)*3);
  ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
  ctx.setTransform(H,0,0,H,w/2,topY);ctx.globalCompositeOperation='lighter';
  for(const [x,y,z,a] of snow){
@@ -144,7 +204,7 @@ function animate(now){
   const lit=smooth((v-front+.012-.018*sin(phase))/.085)*fade;
   if(!lit)continue;
   const z=cos(a+spin),x=sin(a+spin)*r,y=v+z*r*.115;
-  const wave=time<8.7?Math.exp(-((v-front-.055)**2)*360):Math.exp(-((1-v-beat)**2)*260),twinkle=pow(.5+.5*sin(t*2.1+phase),8);
+  const wave=time<6.7?Math.exp(-((v-front-.055)**2)*360):Math.exp(-((1-v-beat)**2)*260),twinkle=pow(.5+.5*sin(t*2.1+phase),8);
   const b=lit*(.54+.4*z)*(.42+twinkle*.72+wave*1.45);
   dot(s,x,y,size*(s===jade?1.52:1.08)*(1+.25*z),b);
   if(size>.0184&&z>.5&&twinkle>.68)flare(x,y,.023,(twinkle-.68)*1.9*lit);
@@ -164,9 +224,9 @@ function animate(now){
   ctx.lineWidth=j===0?.0032:.001;ctx.strokeStyle=j===0?'#40cba6':'#15876f';ctx.globalAlpha=fade*(j===0?.97:.57);ctx.stroke()
  }
  // A travelling blue-white tip leaves a progressively softer trail.
- if(time<8.6){
+ if(time<6.6){
   for(let k=150;k>=0;k--){
-   const v=1-time/8+k*.00048;
+   const v=1-time/6+k*.00048;
    if(v<0||v>1)continue;
    const a=v*tau*4,r=.417*v**1.12,x=r*sin(a),y=v+r*cos(a)*.066;
    const strength=(1-k/151)**2;
@@ -188,6 +248,7 @@ function animate(now){
   dot(ice,0,.003,.13+flash*.19,star*(.4+flash*.6));
   flare(0,.003,.076+.008*sin(t*2)+flash*.037,star*.97)
  }
+ presents(time,fade);
  greeting(time,fade);
  requestAnimationFrame(animate)
 }
